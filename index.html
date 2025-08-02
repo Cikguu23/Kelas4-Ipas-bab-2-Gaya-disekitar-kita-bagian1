@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Pembelajaran Gaya di Sekitar Kita</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #8a2be2, #ffd700);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .card {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .btn {
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .menu-item {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .menu-item:hover {
+            transform: translateY(-5px);
+        }
+        
+        .quiz-option {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .quiz-option:hover {
+            transform: translateX(10px);
+        }
+        
+        .quiz-option.selected {
+            background-color: #8a2be2;
+            color: white;
+        }
+        
+        .quiz-option.correct {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .quiz-option.incorrect {
+            background-color: #F44336;
+            color: white;
+        }
+        
+        .animate-bounce {
+            animation: bounce 1s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+        
+        .animate-pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+        
+        .page {
+            display: none;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #8a2be2, #ffd700);
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #8a2be2;
+            color: white;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        tr:hover {
+            background-color: #e6e6ff;
+        }
+        
+        .material-icons {
+            vertical-align: middle;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mx-auto p-4">
+        <!-- Beranda -->
+        <div id="beranda" class="page active">
+            <div class="card p-8 text-center">
+                <h1 class="text-4xl font-bold mb-6 text-purple-800">Media Pembelajaran Interaktif</h1>
+                <h2 class="text-3xl font-bold mb-10 text-yellow-600">Gaya di Sekitar Kita</h2>
+                
+                <div class="flex justify-center mb-8">
+                    <div class="w-64 h-64 relative">
+                        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="animate-pulse">
+                            <circle cx="100" cy="100" r="80" fill="#FFD700" />
+                            <g transform="translate(60, 60)">
+                                <rect x="0" y="0" width="80" height="20" rx="5" fill="#8A2BE2" />
+                                <rect x="0" y="30" width="80" height="20" rx="5" fill="#8A2BE2" />
+                                <rect x="0" y="60" width="80" height="20" rx="5" fill="#8A2BE2" />
+                                <path d="M90,40 L120,40 L105,60 Z" fill="#8A2BE2" />
+                            </g>
+                        </svg>
+                        <div class="absolute top-0 left-0 w-full h-full flex items-center justify-center">
+                            <div class="text-xl font-bold text-purple-900">Kelas 4 SD</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <p class="text-lg mb-8">Selamat datang di media pembelajaran interaktif tentang Gaya di Sekitar Kita. Mari belajar sambil bermain!</p>
+                
+                <button id="mulai-btn" class="btn bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-full text-xl shadow-lg animate-bounce">
+                    Mulai Belajar
+                </button>
+            </div>
+        </div>
+
+        <!-- Form Input Nama -->
+        <div id="form-input" class="page">
+            <div class="card p-8">
+                <h2 class="text-3xl font-bold mb-6 text-center text-purple-800">Identitas Peserta</h2>
+                <p class="text-lg mb-6 text-center">Silakan masukkan data diri kamu sebelum memulai</p>
+                
+                <div class="max-w-md mx-auto">
+                    <div class="mb-6">
+                        <label for="nama-sekolah" class="block text-lg font-medium mb-2">Nama Sekolah</label>
+                        <input type="text" id="nama-sekolah" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600" placeholder="Masukkan nama sekolah">
+                    </div>
+                    
+                    <div class="mb-8">
+                        <label for="nama-siswa" class="block text-lg font-medium mb-2">Nama Siswa</label>
+                        <input type="text" id="nama-siswa" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600" placeholder="Masukkan nama lengkap">
+                    </div>
+                    
+                    <button id="submit-form" class="btn w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-lg text-lg shadow-lg">
+                        Lanjutkan
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Utama -->
+        <div id="menu-utama" class="page">
+            <div class="card p-8">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-3xl font-bold text-purple-800">Menu Utama</h2>
+                    <div>
+                        <span id="nama-display" class="text-lg font-semibold text-purple-600"></span>
+                        <span id="sekolah-display" class="text-md text-gray-600 block"></span>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="menu-item card p-6 text-center" onclick="showPage('materi')">
+                        <div class="bg-purple-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 text-purple-800">Materi</h3>
+                        <p class="text-gray-600">Pelajari tentang gaya dan pengaruhnya</p>
+                    </div>
+                    
+                    <div class="menu-item card p-6 text-center" onclick="showPage('quiz')">
+                        <div class="bg-yellow-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 text-yellow-600">Quiz</h3>
+                        <p class="text-gray-600">Uji pemahamanmu dengan kuis interaktif</p>
+                    </div>
+                    
+                    <div class="menu-item card p-6 text-center" onclick="showPage('peringkat')">
+                        <div class="bg-green-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 text-green-600">Peringkat</h3>
+                        <p class="text-gray-600">Lihat peringkat nilai tertinggi</p>
+                    </div>
+                    
+                    <div class="menu-item card p-6 text-center" onclick="showPage('rekap')">
+                        <div class="bg-blue-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 text-blue-600">Rekap</h3>
+                        <p class="text-gray-600">Lihat rekap nilai semua peserta</p>
+                    </div>
+                    
+                    <div class="menu-item card p-6 text-center" onclick="exportToExcel()">
+                        <div class="bg-red-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 text-red-600">Export Excel</h3>
+                        <p class="text-gray-600">Unduh data nilai dalam format Excel</p>
+                    </div>
+                    
+                    <div class="menu-item card p-6 text-center" onclick="showPage('beranda')">
+                        <div class="bg-gray-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 text-gray-600">Kembali ke Beranda</h3>
+                        <p class="text-gray-600">Kembali ke halaman utama</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Materi -->
+        <div id="materi" class="page">
+            <div class="card p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-purple-800">Materi: Gaya di Sekitar Kita</h2>
+                    <button onclick="showPage('menu-utama')" class="btn bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-lg">
+                        Kembali ke Menu
+                    </button>
+                </div>
+                
+                <div class="bg-purple-100 p-6 rounded-lg mb-8">
+                    <h3 class="text-2xl font-bold mb-4 text-purple-800">Pengertian Gaya</h3>
+                    <p class="text-lg mb-4">Gaya adalah salah satu bentuk interaksi yang terjadi antarbenda. Ketika kita mendorong dan menarik sebuah benda, kita sedang memberikan gaya pada benda tersebut.</p>
+                    <p class="text-lg mb-4">Gaya adalah interaksi pada benda dalam bentuk tarikan atau dorongan. Interaksi dapat menggerakkan benda bebas. Akibatnya, benda diam bisa menjadi bergerak. Menarik dan mendorong membuat benda bergerak.</p>
+                    
+                    <div class="flex flex-wrap justify-center gap-4 my-6">
+                        <div class="bg-white p-4 rounded-lg shadow-md w-64">
+                            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="w-full h-40 mb-3">
+                                <rect x="10" y="40" width="30" height="20" fill="#8A2BE2" />
+                                <rect x="60" y="40" width="30" height="20" fill="#FFD700" />
+                                <line x1="40" y1="50" x2="60" y2="50" stroke="#000" stroke-width="2" />
+                                <polygon points="55,45 60,50 55,55" fill="#000" />
+                                <text x="20" y="70" font-size="8" fill="#000">Mendorong</text>
+                            </svg>
+                            <p class="text-center font-semibold">Mendorong adalah bentuk gaya</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow-md w-64">
+                            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="w-full h-40 mb-3">
+                                <rect x="10" y="40" width="30" height="20" fill="#8A2BE2" />
+                                <rect x="60" y="40" width="30" height="20" fill="#FFD700" />
+                                <line x1="40" y1="50" x2="60" y2="50" stroke="#000" stroke-width="2" />
+                                <polygon points="45,45 40,50 45,55" fill="#000" />
+                                <text x="20" y="70" font-size="8" fill="#000">Menarik</text>
+                            </svg>
+                            <p class="text-center font-semibold">Menarik adalah bentuk gaya</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-yellow-100 p-6 rounded-lg mb-8">
+                    <h3 class="text-2xl font-bold mb-4 text-yellow-600">Jenis-Jenis Gaya</h3>
+                    
+                    <div class="mb-6">
+                        <h4 class="text-xl font-bold mb-2 text-yellow-700">1. Gaya Otot</h4>
+                        <p class="text-lg mb-4">Gaya otot adalah gaya yang dikeluarkan dari manusia atau hewan menggunakan otot pada tubuh mereka.</p>
+                        <div class="flex justify-center">
+                            <svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg" class="w-64 h-32">
+                                <circle cx="50" cy="30" r="20" fill="#FFD700" />
+                                <line x1="50" y1="50" x2="50" y2="80" stroke="#8A2BE2" stroke-width="4" />
+                                <line x1="50" y1="60" x2="30" y2="70" stroke="#8A2BE2" stroke-width="4" />
+                                <line x1="50" y1="60" x2="70" y2="70" stroke="#8A2BE2" stroke-width="4" />
+                                <line x1="50" y1="80" x2="30" y2="100" stroke="#8A2BE2" stroke-width="4" />
+                                <line x1="50" y1="80" x2="70" y2="100" stroke="#8A2BE2" stroke-width="4" />
+                                <rect x="100" y="40" width="40" height="30" fill="#FF6347" />
+                                <line x1="70" y1="70" x2="100" y2="55" stroke="#000" stroke-width="2" />
+                                <text x="120" y="80" font-size="8" fill="#000">Kotak</text>
+                                <text x="40" y="20" font-size="8" fill="#000">Gaya Otot</text>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h4 class="text-xl font-bold mb-2 text-yellow-700">2. Gaya Gesek</h4>
+                        <p class="text-lg mb-4">Gaya gesek adalah gaya yang terjadi saat dua benda saling bergesekan. Saat kontainer diberikan gaya dorong atau tarik, maka akan terjadi gesekan antara kontainer dan permukaan lantai.</p>
+                        <div class="flex justify-center">
+                            <svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg" class="w-64 h-32">
+                                <rect x="50" y="30" width="40" height="30" fill="#8A2BE2" />
+                                <line x1="50" y1="60" x2="150" y2="60" stroke="#000" stroke-width="2" />
+                                <path d="M50,60 Q55,65 60,60 Q65,55 70,60 Q75,65 80,60 Q85,55 90,60" stroke="#FF6347" stroke-width="2" fill="none" />
+                                <text x="60" y="45" font-size="8" fill="#fff">Kotak</text>
+                                <text x="60" y="75" font-size="8" fill="#000">Gaya Gesek</text>
+                                <path d="M100,45 L120,45 L110,35 Z" fill="#000" />
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h4 class="text-xl font-bold mb-2 text-yellow-700">3. Gaya Pegas</h4>
+                        <p class="text-lg mb-4">Gaya pegas terjadi pada benda elastis seperti karet. Benda elastis adalah benda yang dapat mempertahankan bentuknya dan kembali menjadi bentuk semula setelah diberi gaya.</p>
+                        <div class="flex justify-center">
+                            <svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg" class="w-64 h-32">
+                                <path d="M40,50 Q45,40 50,50 Q55,60 60,50 Q65,40 70,50 Q75,60 80,50 Q85,40 90,50" stroke="#8A2BE2" stroke-width="3" fill="none" />
+                                <circle cx="30" cy="50" r="10" fill="#FFD700" />
+                                <circle cx="100" cy="50" r="10" fill="#FFD700" />
+                                <text x="55" y="30" font-size="8" fill="#000">Gaya Pegas</text>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h4 class="text-xl font-bold mb-2 text-yellow-700">4. Gaya Magnet</h4>
+                        <p class="text-lg mb-4">Gaya magnet adalah tarikan atau dorongan yang terjadi karena benda magnet. Magnet adalah sebuah benda yang bisa menarik benda-benda dari besi.</p>
+                        <div class="flex justify-center">
+                            <svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg" class="w-64 h-32">
+                                <rect x="40" y="40" width="40" height="20" fill="#FF6347" />
+                                <text x="45" y="55" font-size="10" fill="#fff">N</text>
+                                <text x="65" y="55" font-size="10" fill="#fff">S</text>
+                                <rect x="120" y="40" width="40" height="20" fill="#4682B4" />
+                                <text x="125" y="55" font-size="10" fill="#fff">N</text>
+                                <text x="145" y="55" font-size="10" fill="#fff">S</text>
+                                <path d="M80,50 Q100,30 120,50" stroke="#000" stroke-width="1" stroke-dasharray="5,5" fill="none" />
+                                <text x="90" y="30" font-size="8" fill="#000">Gaya Magnet</text>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h4 class="text-xl font-bold mb-2 text-yellow-700">5. Gaya Gravitasi</h4>
+                        <p class="text-lg mb-4">Gaya gravitasi adalah gaya yang menarik benda ke pusat gravitasi. Pusat gravitasi Bumi ada di inti Bumi, yaitu lapisan Bumi yang paling dalam. Gravitasi inilah yang menarik semua benda ke pusat Bumi.</p>
+                        <div class="flex justify-center">
+                            <svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg" class="w-64 h-32">
+                                <circle cx="100" cy="100" r="40" fill="#4682B4" />
+                                <circle cx="100" cy="30" r="10" fill="#FF6347" />
+                                <path d="M100,40 L100,60" stroke="#000" stroke-width="2" stroke-dasharray="5,5" />
+                                <path d="M95,55 L100,60 L105,55" fill="#000" />
+                                <text x="110" y="50" font-size="8" fill="#000">Gaya Gravitasi</text>
+                                <text x="85" y="105" font-size="10" fill="#fff">Bumi</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-green-100 p-6 rounded-lg mb-8">
+                    <h3 class="text-2xl font-bold mb-4 text-green-700">Gaya Memiliki Arah dan Kekuatan</h3>
+                    <p class="text-lg mb-4">Apakah kamu pernah main tarik tambang? Saat kedua tim menarik tali, mereka memberikan gaya ke arah yang berlawanan. Tim putih menarik tali ke arah kiri dan tim merah menarik ke kanan. Kita bisa memberikan tanda panah untuk menggambarkan arah suatu gaya.</p>
+                    
+                    <div class="flex justify-center mb-6">
+                        <svg viewBox="0 0 300 100" xmlns="http://www.w3.org/2000/svg" class="w-full h-40">
+                            <!-- Tim Putih -->
+                            <circle cx="50" cy="30" r="10" fill="#FFFFFF" stroke="#000" />
+                            <line x1="50" y1="40" x2="50" y2="60" stroke="#000" stroke-width="2" />
+                            <line x1="50" y1="45" x2="40" y2="55" stroke="#000" stroke-width="2" />
+                            <line x1="50" y1="45" x2="60" y2="55" stroke="#000" stroke-width="2" />
+                            <line x1="50" y1="60" x2="40" y2="80" stroke="#000" stroke-width="2" />
+                            <line x1="50" y1="60" x2="60" y2="80" stroke="#000" stroke-width="2" />
+                            
+                            <circle cx="80" cy="30" r="10" fill="#FFFFFF" stroke="#000" />
+                            <line x1="80" y1="40" x2="80" y2="60" stroke="#000" stroke-width="2" />
+                            <line x1="80" y1="45" x2="70" y2="55" stroke="#000" stroke-width="2" />
+                            <line x1="80" y1="45" x2="90" y2="55" stroke="#000" stroke-width="2" />
+                            <line x1="80" y1="60" x2="70" y2="80" stroke="#000" stroke-width="2" />
+                            <line x1="80" y1="60" x2="90" y2="80" stroke="#000" stroke-width="2" />
+                            
+                            <!-- Tali -->
+                            <line x1="100" y1="50" x2="200" y2="50" stroke="#8A2BE2" stroke-width="5" />
+                            
+                            <!-- Tim Merah -->
+                            <circle cx="220" cy="30" r="10" fill="#FF6347" />
+                            <line x1="220" y1="40" x2="220" y2="60" stroke="#000" stroke-width="2" />
+                            <line x1="220" y1="45" x2="210" y2="55" stroke="#000" stroke-width="2" />
+                            <line x1="220" y1="45" x2="230" y2="55" stroke="#000" stroke-width="2" />
+                            <line x1="220" y1="60" x2="210" y2="80" stroke="#000" stroke-width="2" />
+                            <line x1="220" y1="60" x2="230" y2="80" stroke="#000" stroke-width="2" />
+                            
+                            <circle cx="250" cy="30" r="10" fill="#FF6347" />
+                            <line x1="250" y1="40" x2="250" y2="60" stroke="#000" stroke-width="2" />
+                            <line x1="250" y1="45" x2="240" y2="55" stroke="#000" stroke-width="2" />
+                            <line x1="250" y1="45" x2="260" y2="55" stroke="#000" stroke-width="2" />
+                            <line x1="250" y1="60" x2="240" y2="80" stroke="#000" stroke-width="2" />
+                            <line x1="250" y1="60" x2="260" y2="80" stroke="#000" stroke-width="2" />
+                            
+                            <!-- Arah Gaya -->
+                            <path d="M120,30 L90,30" stroke="#000" stroke-width="2" />
+                            <path d="M95,25 L90,30 L95,35" fill="#000" />
+                            <text x="100" y="25" font-size="10" fill="#000">Gaya Tim Putih</text>
+                            
+                            <path d="M180,30 L210,30" stroke="#000" stroke-width="2" />
+                            <path d="M205,25 L210,30 L205,35" fill="#000" />
+                            <text x="170" y="25" font-size="10" fill="#000">Gaya Tim Merah</text>
+                        </svg>
+                    </div>
+                    
+                    <p class="text-lg mb-4">Jika kedua tim menarik tali sama kuatnya, maka tidak ada yang bergerak. Namun, jika tim putih lebih kuat dari tim merah, maka tim merah akan bergerak mendekati tim putih. Hal ini menunjukkan bahwa gaya memiliki arah dan kekuatan sehingga dapat memengaruhi suatu benda.</p>
+                </div>
+                
+                <div class="bg-blue-100 p-6 rounded-lg mb-8">
+                    <h3 class="text-2xl font-bold mb-4 text-blue-700">Gaya Memengaruhi Arah Gerak dan Bentuk Benda</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div class="bg-white p-4 rounded-lg shadow-md">
+                            <h4 class="text-xl font-bold mb-2 text-blue-700">Tarikan bisa membuat benda bergerak</h4>
+                            <div class="flex justify-center">
+                                <svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg" class="w-full h-32">
+                                    <rect x="120" y="40" width="40" height="30" fill="#8A2BE2" />
+                                    <circle cx="50" cy="55" r="15" fill="#FFD700" />
+                                    <line x1="65" y1="55" x2="120" y2="55" stroke="#000" stroke-width="2" />
+                                    <path d="M75,50 L65,55 L75,60" fill="#000" />
+                                    <text x="80" y="45" font-size="10" fill="#000">Tarikan</text>
+                                </svg>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-4 rounded-lg shadow-md">
+                            <h4 class="text-xl font-bold mb-2 text-blue-700">Dorongan bisa membuat benda bergerak</h4>
+                            <div class="flex justify-center">
+                                <svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg" class="w-full h-32">
+                                    <rect x="50" y="40" width="40" height="30" fill="#8A2BE2" />
+                                    <circle cx="150" cy="55" r="15" fill="#FFD700" />
+                                    <line x1="90" y1="55" x2="135" y2="55" stroke="#000" stroke-width="2" />
+                                    <path d="M125,50 L135,55 L125,60" fill="#000" />
+                                    <text x="100" y="45" font-size="10" fill="#000">Dorongan</text>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <p class="text-lg">Gaya juga dapat mengubah bentuk benda. Misalnya, ketika kita menekan plastisin, bentuknya akan berubah. Ini menunjukkan bahwa gaya dapat mengubah bentuk suatu benda.</p>
+                </div>
+                
+                <div class="bg-red-100 p-6 rounded-lg mb-8">
+                    <h3 class="text-2xl font-bold mb-4 text-red-700">Menyelidiki Gaya Gesek</h3>
+                    <p class="text-lg mb-4">Bisakah kamu menebak gaya apa yang terjadi saat kita berjalan? Benar! Gaya otot dan gaya gesek. Gaya otot menggerakkan kaki. Lalu, saat sepatu kita menyentuh lantai, terjadi gaya gesek antara permukaan lantai dan alas sepatu kita.</p>
+                    
+                    <div class="bg-white p-4 rounded-lg shadow-md mb-6">
+                        <h4 class="text-xl font-bold mb-2 text-red-700">Arah gaya gesek berlawanan dengan arah gerak benda</h4>
+                        <div class="flex justify-center">
+                            <svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg" class="w-full h-32">
+                                <rect x="80" y="40" width="40" height="30" fill="#8A2BE2" />
+                                <line x1="50" y1="70" x2="150" y2="70" stroke="#000" stroke-width="2" />
+                                <path d="M80,70 Q85,75 90,70 Q95,65 100,70 Q105,75 110,70 Q115,65 120,70" stroke="#FF6347" stroke-width="2" fill="none" />
+                                <path d="M130,55 L150,55" stroke="#000" stroke-width="2" />
+                                <path d="M145,50 L150,55 L145,60" fill="#000" />
+                                <text x="130" y="45" font-size="8" fill="#000">Arah Gerak</text>
+                                <path d="M70,55 L50,55" stroke="#FF6347" stroke-width="2" />
+                                <path d="M55,50 L50,55 L55,60" fill="#FF6347" />
+                                <text x="50" y="45" font-size="8" fill="#FF6347">Gaya Gesek</text>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-white p-4 rounded-lg shadow-md">
+                            <h4 class="text-xl font-bold mb-2 text-red-700">Gaya gesek dipengaruhi oleh luas permukaan benda</h4>
+                            <div class="flex justify-center">
+                                <svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg" class="w-full h-32">
+                                    <rect x="50" y="30" width="40" height="20" fill="#8A2BE2" />
+                                    <rect x="110" y="30" width="40" height="40" fill="#8A2BE2" />
+                                    <line x1="50" y1="50" x2="150" y2="50" stroke="#000" stroke-width="2" />
+                                    <text x="55" y="40" font-size="8" fill="#fff">Kecil</text>
+                                    <text x="115" y="50" font-size="8" fill="#fff">Besar</text>
+                                    <path d="M50,50 Q55,55 60,50 Q65,45 70,50" stroke="#FF6347" stroke-width="1" fill="none" />
+                                    <path d="M110,50 Q115,55 120,50 Q125,45 130,50 Q135,55 140,50" stroke="#FF6347" stroke-width="2" fill="none" />
+                                    <text x="60" y="65" font-size="8" fill="#000">Gaya gesek kecil</text>
+                                    <text x="115" y="65" font-size="8" fill="#000">Gaya gesek besar</text>
+                                </svg>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-4 rounded-lg shadow-md">
+                            <h4 class="text-xl font-bold mb-2 text-red-700">Gaya gesek dipengaruhi oleh kasar atau licin permukaan</h4>
+                            <div class="flex justify-center">
+                                <svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg" class="w-full h-32">
+                                    <rect x="50" y="30" width="40" height="20" fill="#8A2BE2" />
+                                    <rect x="110" y="30" width="40" height="20" fill="#8A2BE2" />
+                                    <line x1="50" y1="50" x2="90" y2="50" stroke="#000" stroke-width="2" />
+                                    <path d="M50,50 Q55,55 60,50 Q65,45 70,50 Q75,55 80,50 Q85,45 90,50" stroke="#FF6347" stroke-width="2" fill="none" />
+                                    <line x1="110" y1="50" x2="150" y2="50" stroke="#4682B4" stroke-width="2" />
+                                    <path d="M110,50 Q115,51 120,50 Q125,49 130,50 Q135,51 140,50 Q145,49 150,50" stroke="#FF6347" stroke-width="1" fill="none" />
+                                    <text x="60" y="65" font-size="8" fill="#000">Permukaan kasar</text>
+                                    <text x="115" y="65" font-size="8" fill="#000">Permukaan licin</text>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-8">
+                    <button onclick="showPage('quiz')" class="btn bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-full text-xl shadow-lg">
+                        Mulai Quiz
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz -->
+        <div id="quiz" class="page">
+            <div class="card p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-purple-800">Quiz: Gaya di Sekitar Kita</h2>
+                    <button onclick="showPage('menu-utama')" class="btn bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-lg">
+                        Kembali ke Menu
+                    </button>
+                </div>
+                
+                <div id="quiz-intro" class="text-center py-8">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-24 w-24 mx-auto mb-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <h3 class="text-2xl font-bold mb-4">Siap untuk menguji pengetahuanmu?</h3>
+                    <p class="text-lg mb-6">Quiz ini terdiri dari 10 soal pilihan ganda tentang Gaya di Sekitar Kita.</p>
+                    <button id="start-quiz" class="btn bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-full text-xl shadow-lg animate-pulse">
+                        Mulai Quiz
+                    </button>
+                </div>
+                
+                <div id="quiz-container" class="hidden">
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-lg font-bold" id="question-number">Soal 1 dari 10</span>
+                            <span class="text-lg font-bold" id="timer">Waktu: 00:00</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress" id="progress-bar" style="width: 10%"></div>
+                        </div>
+                    </div>
+                    
+                    <div id="question-container" class="bg-white p-6 rounded-lg shadow-md mb-6">
+                        <h3 id="question-text" class="text-xl font-bold mb-4">Pertanyaan akan muncul di sini</h3>
+                        <div id="options-container" class="space-y-3">
+                            <!-- Options will be generated here -->
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between">
+                        <button id="prev-btn" class="btn bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg">
+                            Sebelumnya
+                        </button>
+                        <button id="next-btn" class="btn bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-6 rounded-lg">
+                            Selanjutnya
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="quiz-result" class="hidden text-center py-8">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-24 w-24 mx-auto mb-6 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <h3 class="text-2xl font-bold mb-4">Quiz Selesai!</h3>
+                    <p class="text-lg mb-2">Nilai kamu:</p>
+                    <p id="score-display" class="text-4xl font-bold mb-6 text-purple-800">0</p>
+                    <p id="time-taken" class="text-lg mb-6">Waktu: 00:00</p>
+                    <div class="flex justify-center space-x-4">
+                        <button onclick="retakeQuiz()" class="btn bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-6 rounded-lg">
+                            Coba Lagi
+                        </button>
+                        <button onclick="showPage('menu-utama')" class="btn bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-6 rounded-lg">
+                            Kembali ke Menu
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Peringkat -->
+        <div id="peringkat" class="page">
+            <div class="card p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-purple-800">Peringkat</h2>
+                    <button onclick="showPage('menu-utama')" class="btn bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-lg">
+                        Kembali ke Menu
+                    </button>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+                    <h3 class="text-2xl font-bold mb-6 text-center text-purple-800">Top 10 Nilai Tertinggi</h3>
+                    
+                    <div class="flex justify-center mb-8">
+                        <div class="w-full max-w-3xl">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-1/2">
+                                    <div id="rank-chart-container" class="w-full h-64">
+                                        <canvas id="rank-chart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="w-1/2 pl-8">
+                                    <div class="bg-yellow-100 p-4 rounded-lg">
+                                        <h4 class="text-lg font-bold mb-2 text-yellow-800">Statistik</h4>
+                                        <p class="mb-2"><span class="font-semibold">Nilai Tertinggi:</span> <span id="highest-score">0</span></p>
+                                        <p class="mb-2"><span class="font-semibold">Nilai Rata-rata:</span> <span id="average-score">0</span></p>
+                                        <p><span class="font-semibold">Total Peserta:</span> <span id="total-participants">0</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <table class="w-full">
+                                <thead>
+                                    <tr>
+                                        <th>Peringkat</th>
+                                        <th>Nama</th>
+                                        <th>Sekolah</th>
+                                        <th>Nilai</th>
+                                        <th>Waktu</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rank-table-body">
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4">Belum ada data</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rekap -->
+        <div id="rekap" class="page">
+            <div class="card p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-purple-800">Rekap Nilai</h2>
+                    <button onclick="showPage('menu-utama')" class="btn bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-lg">
+                        Kembali ke Menu
+                    </button>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+                    <div class="flex flex-wrap items-center justify-between mb-6">
+                        <h3 class="text-2xl font-bold text-purple-800">Daftar Nilai Peserta</h3>
+                        
+                        <div class="flex items-center space-x-4">
+                            <div>
+                                <label for="filter-sekolah" class="block text-sm font-medium mb-1">Filter Sekolah:</label>
+                                <select id="filter-sekolah" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600">
+                                    <option value="all">Semua Sekolah</option>
+                                </select>
+                            </div>
+                            
+                            <button onclick="exportToExcel()" class="btn bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                </svg>
+                                Export Excel
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Nama</th>
+                                    <th>Sekolah</th>
+                                    <th>Nilai</th>
+                                    <th>Waktu</th>
+                                    <th>Tanggal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rekap-table-body">
+                                <tr>
+                                    <td colspan="6" class="text-center py-4">Belum ada data</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data storage
+        let userData = {
+            nama: '',
+            sekolah: '',
+            nilai: 0,
+            waktu: 0,
+            tanggal: ''
+        };
+        
+        let allResults = JSON.parse(localStorage.getItem('quizResults')) || [];
+        let schools = new Set();
+        
+        // Quiz data
+        const allQuestions = [
+            {
+                question: "Apa yang dimaksud dengan gaya?",
+                options: [
+                    "Interaksi pada benda dalam bentuk tarikan atau dorongan",
+                    "Kecepatan suatu benda bergerak",
+                    "Berat suatu benda",
+                    "Jarak tempuh suatu benda"
+                ],
+                correctAnswer: 0
+            },
+            {
+                question: "Apa yang terjadi ketika kita memberikan gaya pada benda diam?",
+                options: [
+                    "Benda tetap diam",
+                    "Benda bisa menjadi bergerak",
+                    "Benda menjadi lebih berat",
+                    "Benda menjadi lebih ringan"
+                ],
+                correctAnswer: 1
+            },
+            {
+                question: "Gaya yang dikeluarkan dari manusia atau hewan menggunakan otot pada tubuh mereka disebut...",
+                options: [
+                    "Gaya gesek",
+                    "Gaya gravitasi",
+                    "Gaya otot",
+                    "Gaya magnet"
+                ],
+                correctAnswer: 2
+            },
+            {
+                question: "Apa yang dimaksud dengan gaya gesek?",
+                options: [
+                    "Gaya yang terjadi saat benda ditarik",
+                    "Gaya yang terjadi saat benda didorong",
+                    "Gaya yang terjadi saat dua benda saling bergesekan",
+                    "Gaya yang terjadi saat benda jatuh"
+                ],
+                correctAnswer: 2
+            },
+            {
+                question: "Gaya yang terjadi pada benda elastis seperti karet disebut...",
+                options: [
+                    "Gaya gesek",
+                    "Gaya pegas",
+                    "Gaya otot",
+                    "Gaya magnet"
+                ],
+                correctAnswer: 1
+            },
+            {
+                question: "Apa yang dimaksud dengan gaya magnet?",
+                options: [
+                    "Gaya yang menarik benda ke pusat gravitasi",
+                    "Gaya yang terjadi saat dua benda saling bergesekan",
+                    "Gaya yang dikeluarkan dari manusia atau hewan menggunakan otot",
+                    "Tarikan atau dorongan yang terjadi karena benda magnet"
+                ],
+                correctAnswer: 3
+            },
+            {
+                question: "Gaya yang menarik benda ke pusat gravitasi disebut...",
+                options: [
+                    "Gaya gesek",
+                    "Gaya pegas",
+                    "Gaya gravitasi",
+                    "Gaya magnet"
+                ],
+                correctAnswer: 2
+            },
+            {
+                question: "Dalam permainan tarik tambang, jika kedua tim menarik tali sama kuatnya, apa yang terjadi?",
+                options: [
+                    "Tim pertama menang",
+                    "Tim kedua menang",
+                    "Tidak ada yang bergerak",
+                    "Tali akan putus"
+                ],
+                correctAnswer: 2
+            },
+            {
+                question: "Arah gaya gesek berlawanan dengan...",
+                options: [
+                    "Arah gerak benda",
+                    "Arah gaya gravitasi",
+                    "Arah gaya magnet",
+                    "Arah gaya pegas"
+                ],
+                correctAnswer: 0
+            },
+            {
+                question: "Apa yang mempengaruhi gaya gesek?",
+                options: [
+                    "Warna benda",
+                    "Bentuk benda",
+                    "Kasar atau licin permukaan",
+                    "Berat benda"
+                ],
+                correctAnswer: 2
+            },
+            {
+                question: "Ketika kita mendorong meja, gaya apa yang kita gunakan?",
+                options: [
+                    "Gaya gesek",
+                    "Gaya gravitasi",
+                    "Gaya otot",
+                    "Gaya magnet"
+                ],
+                correctAnswer: 2
+            },
+            {
+                question: "Apa yang terjadi pada karet katapel ketika ditarik dan dilepaskan?",
+                options: [
+                    "Karet akan putus",
+                    "Karet akan tetap memanjang",
+                    "Karet akan kembali ke bentuk semula dan memberikan dorongan",
+                    "Karet akan berubah warna"
+                ],
+                correctAnswer: 2
+            },
+            {
+                question: "Mengapa kita tidak melayang-layang di udara?",
+                options: [
+                    "Karena ada gaya gesek",
+                    "Karena ada gaya gravitasi",
+                    "Karena ada gaya magnet",
+                    "Karena ada gaya pegas"
+                ],
+                correctAnswer: 1
+            },
+            {
+                question: "Saat kita berjalan, gaya apa yang terjadi antara sepatu dan lantai?",
+                options: [
+                    "Gaya gesek",
+                    "Gaya gravitasi",
+                    "Gaya magnet",
+                    "Gaya pegas"
+                ],
+                correctAnswer: 0
+            },
+            {
+                question: "Apa yang dimaksud dengan benda elastis?",
+                options: [
+                    "Benda yang mudah pecah",
+                    "Benda yang dapat mempertahankan bentuknya dan kembali menjadi bentuk semula setelah diberi gaya",
+                    "Benda yang tidak dapat berubah bentuk",
+                    "Benda yang selalu berubah bentuk"
+                ],
+                correctAnswer: 1
+            },
+            {
+                question: "Apa yang terjadi jika gaya gesek antara ban mobil dan jalan sangat kecil?",
+                options: [
+                    "Mobil akan berjalan lebih cepat",
+                    "Mobil akan berjalan lebih lambat",
+                    "Mobil akan sulit berbelok",
+                    "Mobil akan tergelincir"
+                ],
+                correctAnswer: 3
+            },
+            {
+                question: "Gaya gesek dipengaruhi oleh...",
+                options: [
+                    "Luas permukaan benda yang bergesekan",
+                    "Warna benda",
+                    "Bentuk benda",
+                    "Suhu benda"
+                ],
+                correctAnswer: 0
+            },
+            {
+                question: "Pusat gravitasi Bumi ada di...",
+                options: [
+                    "Permukaan Bumi",
+                    "Atmosfer Bumi",
+                    "Inti Bumi",
+                    "Luar angkasa"
+                ],
+                correctAnswer: 2
+            },
+            {
+                question: "Apa yang terjadi jika kita menekan plastisin?",
+                options: [
+                    "Plastisin akan bergerak",
+                    "Plastisin akan berubah bentuk",
+                    "Plastisin akan berubah warna",
+                    "Plastisin akan mengeluarkan suara"
+                ],
+                correctAnswer: 1
+            },
+            {
+                question: "Gaya memiliki...",
+                options: [
+                    "Arah dan kekuatan",
+                    "Warna dan bentuk",
+                    "Suhu dan tekanan",
+                    "Massa dan volume"
+                ],
+                correctAnswer: 0
+            }
+        ];
+        
+        let quizQuestions = [];
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let quizStartTime;
+        let quizTimer;
+        let quizDuration = 0;
+        
+        // Page navigation
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+            
+            if (pageId === 'peringkat') {
+                updateRankings();
+            } else if (pageId === 'rekap') {
+                updateRecapTable();
+            }
+        }
+        
+        // Initialize the app
+        function init() {
+            // Event listeners for navigation
+            document.getElementById('mulai-btn').addEventListener('click', () => {
+                showPage('form-input');
+            });
+            
+            document.getElementById('submit-form').addEventListener('click', () => {
+                const nama = document.getElementById('nama-siswa').value.trim();
+                const sekolah = document.getElementById('nama-sekolah').value.trim();
+                
+                if (nama === '' || sekolah === '') {
+                    alert('Silakan isi nama dan sekolah terlebih dahulu!');
+                    return;
+                }
+                
+                userData.nama = nama;
+                userData.sekolah = sekolah;
+                
+                document.getElementById('nama-display').textContent = nama;
+                document.getElementById('sekolah-display').textContent = sekolah;
+                
+                // Add school to the list if it's new
+                schools.add(sekolah);
+                updateSchoolFilter();
+                
+                showPage('menu-utama');
+            });
+            
+            document.getElementById('start-quiz').addEventListener('click', startQuiz);
+            document.getElementById('next-btn').addEventListener('click', nextQuestion);
+            document.getElementById('prev-btn').addEventListener('click', prevQuestion);
+            
+            // Load existing data
+            updateSchoolFilter();
+            updateRankings();
+            updateRecapTable();
+        }
+        
+        // Quiz functions
+        function startQuiz() {
+            // Randomly select 10 questions from the pool
+            quizQuestions = [...allQuestions];
+            shuffleArray(quizQuestions);
+            quizQuestions = quizQuestions.slice(0, 10);
+            
+            currentQuestionIndex = 0;
+            userAnswers = Array(quizQuestions.length).fill(null);
+            
+            document.getElementById('quiz-intro').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+            
+            // Start timer
+            quizStartTime = new Date();
+            quizTimer = setInterval(updateTimer, 1000);
+            
+            displayQuestion();
+        }
+        
+        function displayQuestion() {
+            const question = quizQuestions[currentQuestionIndex];
+            const questionNumber = currentQuestionIndex + 1;
+            
+            document.getElementById('question-number').textContent = `Soal ${questionNumber} dari ${quizQuestions.length}`;
+            document.getElementById('question-text').textContent = question.question;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            // Create a copy of options and shuffle them
+            const shuffledOptions = [...question.options];
+            shuffleArray(shuffledOptions);
+            
+            // Map the shuffled options back to their original indices
+            const optionIndices = shuffledOptions.map(option => question.options.indexOf(option));
+            
+            shuffledOptions.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'quiz-option p-3 border border-gray-300 rounded-lg hover:bg-purple-100';
+                if (userAnswers[currentQuestionIndex] === optionIndices[index]) {
+                    optionDiv.classList.add('selected');
+                }
+                
+                optionDiv.innerHTML = `
+                    <span class="inline-block w-6 h-6 mr-2 bg-purple-600 text-white rounded-full text-center">${String.fromCharCode(65 + index)}</span>
+                    ${option}
+                `;
+                
+                optionDiv.addEventListener('click', () => {
+                    document.querySelectorAll('.quiz-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    optionDiv.classList.add('selected');
+                    userAnswers[currentQuestionIndex] = optionIndices[index];
+                });
+                
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            // Update progress bar
+            const progress = ((currentQuestionIndex + 1) / quizQuestions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+            
+            // Update navigation buttons
+            document.getElementById('prev-btn').disabled = currentQuestionIndex === 0;
+            document.getElementById('prev-btn').classList.toggle('opacity-50', currentQuestionIndex === 0);
+            
+            if (currentQuestionIndex === quizQuestions.length - 1) {
+                document.getElementById('next-btn').textContent = 'Selesai';
+            } else {
+                document.getElementById('next-btn').textContent = 'Selanjutnya';
+            }
+        }
+        
+        function nextQuestion() {
+            if (currentQuestionIndex < quizQuestions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+        
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion();
+            }
+        }
+        
+        function finishQuiz() {
+            clearInterval(quizTimer);
+            quizDuration = Math.floor((new Date() - quizStartTime) / 1000);
+            
+            // Calculate score
+            let correctAnswers = 0;
+            userAnswers.forEach((answer, index) => {
+                if (answer === quizQuestions[index].correctAnswer) {
+                    correctAnswers++;
+                }
+            });
+            
+            const score = Math.round((correctAnswers / quizQuestions.length) * 100);
+            userData.nilai = score;
+            userData.waktu = quizDuration;
+            userData.tanggal = new Date().toLocaleDateString();
+            
+            // Save result
+            saveQuizResult();
+            
+            // Display result
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+            document.getElementById('score-display').textContent = score;
+            document.getElementById('time-taken').textContent = `Waktu: ${formatTime(quizDuration)}`;
+        }
+        
+        function retakeQuiz() {
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-intro').classList.remove('hidden');
+        }
+        
+        function updateTimer() {
+            const elapsedTime = Math.floor((new Date() - quizStartTime) / 1000);
+            document.getElementById('timer').textContent = `Waktu: ${formatTime(elapsedTime)}`;
+        }
+        
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+        }
+        
+        // Data management functions
+        function saveQuizResult() {
+            const result = {
+                nama: userData.nama,
+                sekolah: userData.sekolah,
+                nilai: userData.nilai,
+                waktu: userData.waktu,
+                tanggal: userData.tanggal
+            };
+            
+            allResults.push(result);
+            localStorage.setItem('quizResults', JSON.stringify(allResults));
+            
+            // Add school to the list if it's new
+            schools.add(userData.sekolah);
+            updateSchoolFilter();
+        }
+        
+        function updateRankings() {
+            // Sort results by score (descending) and time (ascending)
+            const sortedResults = [...allResults].sort((a, b) => {
+                if (b.nilai !== a.nilai) {
+                    return b.nilai - a.nilai;
+                }
+                return a.waktu - b.waktu;
+            });
+            
+            const top10 = sortedResults.slice(0, 10);
+            
+            // Update table
+            const tableBody = document.getElementById('rank-table-body');
+            tableBody.innerHTML = '';
+            
+            if (top10.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = '<td colspan="5" class="text-center py-4">Belum ada data</td>';
+                tableBody.appendChild(row);
+            } else {
+                top10.forEach((result, index) => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td>${result.nama}</td>
+                        <td>${result.sekolah}</td>
+                        <td>${result.nilai}</td>
+                        <td>${formatTime(result.waktu)}</td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            }
+            
+            // Update statistics
+            if (allResults.length > 0) {
+                const highestScore = Math.max(...allResults.map(r => r.nilai));
+                const averageScore = Math.round(allResults.reduce((sum, r) => sum + r.nilai, 0) / allResults.length);
+                
+                document.getElementById('highest-score').textContent = highestScore;
+                document.getElementById('average-score').textContent = averageScore;
+                document.getElementById('total-participants').textContent = allResults.length;
+                
+                // Create chart
+                createRankChart(top10);
+            }
+        }
+        
+        function createRankChart(data) {
+            const ctx = document.getElementById('rank-chart').getContext('2d');
+            
+            // Destroy previous chart if exists
+            if (window.rankChart) {
+                window.rankChart.destroy();
+            }
+            
+            window.rankChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.map(r => r.nama.substring(0, 8) + (r.nama.length > 8 ? '...' : '')),
+                    datasets: [{
+                        label: 'Nilai',
+                        data: data.map(r => r.nilai),
+                        backgroundColor: 'rgba(138, 43, 226, 0.6)',
+                        borderColor: 'rgba(138, 43, 226, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updateRecapTable() {
+            const tableBody = document.getElementById('rekap-table-body');
+            tableBody.innerHTML = '';
+            
+            const filterValue = document.getElementById('filter-sekolah').value;
+            
+            let filteredResults = [...allResults];
+            if (filterValue !== 'all') {
+                filteredResults = allResults.filter(r => r.sekolah === filterValue);
+            }
+            
+            if (filteredResults.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = '<td colspan="6" class="text-center py-4">Belum ada data</td>';
+                tableBody.appendChild(row);
+            } else {
+                filteredResults.forEach((result, index) => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td>${result.nama}</td>
+                        <td>${result.sekolah}</td>
+                        <td>${result.nilai}</td>
+                        <td>${formatTime(result.waktu)}</td>
+                        <td>${result.tanggal}</td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            }
+        }
+        
+        function updateSchoolFilter() {
+            const filterSelect = document.getElementById('filter-sekolah');
+            
+            // Save current selection
+            const currentValue = filterSelect.value;
+            
+            // Clear options except the first one
+            while (filterSelect.options.length > 1) {
+                filterSelect.remove(1);
+            }
+            
+            // Add school options
+            Array.from(schools).sort().forEach(school => {
+                const option = document.createElement('option');
+                option.value = school;
+                option.textContent = school;
+                filterSelect.appendChild(option);
+            });
+            
+            // Restore selection if possible
+            if (currentValue !== 'all' && Array.from(schools).includes(currentValue)) {
+                filterSelect.value = currentValue;
+            }
+            
+            // Add event listener
+            filterSelect.addEventListener('change', updateRecapTable);
+        }
+        
+        function exportToExcel() {
+            const filterValue = document.getElementById('filter-sekolah').value;
+            
+            let dataToExport = [...allResults];
+            if (filterValue !== 'all') {
+                dataToExport = allResults.filter(r => r.sekolah === filterValue);
+            }
+            
+            if (dataToExport.length === 0) {
+                alert('Tidak ada data untuk diekspor!');
+                return;
+            }
+            
+            // Format data for Excel
+            const worksheetData = [
+                ['No', 'Nama', 'Sekolah', 'Nilai', 'Waktu (detik)', 'Tanggal']
+            ];
+            
+            dataToExport.forEach((result, index) => {
+                worksheetData.push([
+                    index + 1,
+                    result.nama,
+                    result.sekolah,
+                    result.nilai,
+                    result.waktu,
+                    result.tanggal
+                ]);
+            });
+            
+            // Create workbook
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(worksheetData);
+            
+            // Add worksheet to workbook
+            XLSX.utils.book_append_sheet(wb, ws, 'Rekap Nilai');
+            
+            // Generate Excel file
+            const excelBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+            const blob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            
+            // Download file
+            const fileName = `Rekap_Nilai_${filterValue !== 'all' ? filterValue : 'Semua'}_${new Date().toISOString().split('T')[0]}.xlsx`;
+            saveAs(blob, fileName);
+        }
+        
+        // Helper functions
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+        
+        // Initialize the app when the page loads
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'968ed5a9e242f3fb',t:'MTc1NDE1MDkxMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
